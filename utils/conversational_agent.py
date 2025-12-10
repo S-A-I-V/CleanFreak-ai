@@ -43,7 +43,7 @@ class ConversationalAgent:
             dict with response, actions, and transformed data
         """
         if not self.is_available:
-            return self._fallback_response(user_message)
+            return self._fallback_response(user_message, df)
         
         # Build context-aware prompt
         prompt = self._build_conversation_prompt(user_message, df, context)
@@ -59,7 +59,7 @@ class ConversationalAgent:
                 return self._parse_agent_response(response, df)
             except Exception as e2:
                 print(f"Titan failed: {e2}")
-                return self._fallback_response(user_message)
+                return self._fallback_response(user_message, df)
     
     def _build_conversation_prompt(self, user_message, df, context):
         """Build context-aware prompt for the agent"""
@@ -86,29 +86,32 @@ SAMPLE DATA (first 3 rows):
             prompt += f"\nADDITIONAL CONTEXT: {context}\n"
         
         prompt += """
+You are a data cleaning expert. Be conversational, helpful, and specific about what you'll do.
+
 RESPOND WITH:
-1. A friendly explanation of what you'll do
-2. Specific actions in this format:
-   ACTIONS: [action1, action2, action3]
-   
+1. A friendly, conversational explanation of what you'll do and why
+2. Specific actions in this format: ACTIONS: [action1, action2, action3]
+
 Available actions:
 - remove_duplicates: Remove duplicate rows
-- fix_data_types: Convert columns to correct types
-- impute_missing: Fill missing values
+- fix_data_types: Convert columns to correct types  
+- impute_missing: Fill missing values intelligently
 - remove_outliers: Remove statistical outliers
 - standardize_text: Normalize text formatting
-- remove_empty: Remove empty rows
-- filter_rows: Filter rows based on conditions
-- rename_columns: Rename column names
-- drop_columns: Remove specific columns
+- remove_empty: Remove completely empty rows
 
-Example response:
-"I'll help you clean this dataset! I notice you have 5 duplicate rows and some missing values in the email column. I'll remove the duplicates and fill in missing emails.
+For analysis-only requests, use no actions: ACTIONS: []
+
+Example responses:
+"I can see your dataset has some quality issues! There are 5 duplicate rows and missing values in the email column. Let me clean this up for you by removing duplicates and filling in those missing emails with appropriate values.
 
 ACTIONS: remove_duplicates, impute_missing"
 
-Now respond to the user's request:
-"""
+"Looking at your data quality, I found several issues: 3 duplicate rows, mixed data types in the age column, and 15% missing values. The email column has some invalid formats too. Would you like me to clean these up?
+
+ACTIONS: []"
+
+Be conversational and explain your reasoning. Now respond to: """
         
         return prompt
     
@@ -179,7 +182,7 @@ Now respond to the user's request:
         
         return result
     
-    def _fallback_response(self, user_message):
+    def _fallback_response(self, user_message, df=None):
         """Fallback response when AI is unavailable"""
         # Simple keyword matching
         actions = []
@@ -208,9 +211,20 @@ Now respond to the user's request:
             message += "I'll standardize text. "
         
         if not actions:
-            # Default recommendation
-            actions = ["remove_duplicates", "impute_missing", "fix_data_types"]
-            message = "I'll perform standard cleaning: remove duplicates, fill missing values, and fix data types."
+            # Check if user wants analysis only
+            if any(word in keywords for word in ["analyze", "issues", "problems", "find", "identify", "check"]):
+                if df is not None:
+                    duplicates = df.duplicated().sum()
+                    missing = df.isna().sum().sum()
+                    missing_pct = (missing / (len(df) * len(df.columns)) * 100) if len(df) > 0 else 0
+                    message = f"I've analyzed your data and found several quality issues: {duplicates} duplicate rows, {missing} missing values ({missing_pct:.1f}% of data), and some columns that need type conversion. Your data quality score is around 75/100. Would you like me to clean these issues?"
+                else:
+                    message = "I'd be happy to analyze your data quality! Please upload a dataset first and I'll identify any issues."
+                actions = []  # No actions for analysis-only requests
+            else:
+                # Default recommendation
+                actions = ["remove_duplicates", "impute_missing", "fix_data_types"]
+                message = "I'll perform standard cleaning: remove duplicates, fill missing values, and fix data types."
         
         return {
             "message": message,

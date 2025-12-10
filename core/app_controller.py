@@ -20,7 +20,7 @@ from components.ui import (
 )
 from components.data_preview import (
     render_column_analysis, 
-    render_data_quality_summary, render_diff_view
+    render_data_quality_summary, render_transformation_summary, render_statistical_comparison
 )
 from components.notebook_view import (
     render_notebook_cell, render_analytics_dashboard,
@@ -68,15 +68,15 @@ class AppController:
             'content': user_input
         })
         
-        # Handle quick actions
+        # Handle quick actions with better prompts
         if user_input == "clean_all":
-            user_input = "Clean everything - remove duplicates, fix data types, impute missing values, remove outliers, and standardize text"
+            user_input = "Please clean my entire dataset - remove duplicates, fix data types, fill missing values, remove outliers, and standardize text formatting"
         elif user_input == "find_issues":
-            user_input = "Analyze my data and tell me what issues you found"
+            user_input = "Please analyze my data quality and tell me what issues you found. Just identify problems, don't clean anything yet."
         elif user_input == "remove_duplicates":
-            user_input = "Remove all duplicate rows from my dataset"
+            user_input = "Please remove all duplicate rows from my dataset"
         elif user_input == "fix_data_types":
-            user_input = "Fix all data types in my dataset"
+            user_input = "Please fix the data types in my dataset by converting columns to appropriate types"
         
         # Get AI response
         with st.spinner("AI is thinking..."):
@@ -141,49 +141,117 @@ class AppController:
         tab1, tab2, tab3, tab4 = st.tabs(["AI Assistant", "Data Preview", "Manual Mode", "Analytics"])
         
         with tab1:
+            # Conversational AI Interface
+            st.markdown('<div style="font-size: 2rem; font-weight: 600; color: #ececf1; margin-bottom: 1rem; text-align: center;">AI Data Cleaning Assistant</div>', unsafe_allow_html=True)
+            st.markdown('<div style="text-align: center; color: #c5c5d2; margin-bottom: 2rem;">Chat with me to clean your data using natural language</div>', unsafe_allow_html=True)
+            
+            # Show data context for AI
+            if df_original is not None:
+                col1, col2, col3, col4 = st.columns(4)
+                with col1:
+                    st.metric("Rows", f"{len(df_original):,}")
+                with col2:
+                    st.metric("Columns", f"{len(df_original.columns)}")
+                with col3:
+                    missing_pct = (df_original.isna().sum().sum() / (len(df_original) * len(df_original.columns)) * 100)
+                    st.metric("Missing", f"{missing_pct:.1f}%")
+                with col4:
+                    st.metric("Duplicates", f"{df_original.duplicated().sum():,}")
+                
+                st.markdown("---")
+            
+            # Chat interface
             user_action = render_chat_interface(self.conversational_agent, df_original)
             
             # Handle AI chat interactions
             if user_action:
                 self._handle_ai_chat(user_action, df_original, original_row_count, original_null_count, uploaded_file.name)
             
-            # VIEW LOGIC FOR TAB 1 - Show only notebook-style results
+            # Show compact results if available
             if 'cleaned_df' in st.session_state and 'transformation_cells' in st.session_state:
                 st.markdown("---")
                 
-                # Show Notebook Style Steps (Perfect for Chat Interface)
-                st.markdown('<div style="font-size: 1.25rem; font-weight: 600; color: #ececf1; margin: 1rem 0 0.5rem 0;">Transformation Steps</div>', unsafe_allow_html=True)
+                # Quick summary
+                col1, col2 = st.columns(2)
+                with col1:
+                    st.markdown("**Original Data**")
+                    st.dataframe(df_original.head(3), use_container_width=True, height=150)
+                with col2:
+                    st.markdown("**Cleaned Data**")
+                    st.dataframe(st.session_state['cleaned_df'].head(3), use_container_width=True, height=150)
                 
-                for cell in st.session_state['transformation_cells']:
-                    render_notebook_cell(
-                        cell['cell_number'],
-                        cell['operation_name'],
-                        cell['df_before'],
-                        cell['df_after'],
-                        st.session_state['tracker'],
-                        cell['result']
-                    )
+                # Transformation summary
+                st.markdown('<div style="font-size: 1.1rem; font-weight: 600; color: #ececf1; margin: 1rem 0 0.5rem 0;">What I Did:</div>', unsafe_allow_html=True)
+                for i, cell in enumerate(st.session_state['transformation_cells'], 1):
+                    st.markdown(f"**{i}.** {cell['operation_name']} - {cell['result']:,} changes")
                 
-                # Show Download Button
+                # Download button
+                st.markdown("---")
                 filename = generate_filename(uploaded_file.name, ['ai_cleaned'])
                 csv_buffer = create_download_link(st.session_state['cleaned_df'])
-                render_download_button(csv_buffer, filename)
+                st.download_button(
+                    label="Download Cleaned Data",
+                    data=csv_buffer,
+                    file_name=filename,
+                    mime="text/csv",
+                    type="primary",
+                    use_container_width=True
+                )
         
         with tab2:
-            # Raw Data Section
-            render_data_preview(df_original, "Raw Data Preview", show_stats=True)
-            render_column_analysis(df_original)
-            render_data_quality_summary(df_original)
-            render_missing_data_heatmap(df_original)
+            # Raw Data Section with clear demarcation
+            st.markdown('<div style="background: linear-gradient(90deg, #1f2937, #374151); padding: 1rem; border-radius: 8px; margin-bottom: 2rem; border-left: 4px solid #3b82f6;">', unsafe_allow_html=True)
+            st.markdown('<div style="font-size: 2rem; font-weight: 700; color: #ececf1; margin-bottom: 0.5rem;">📊 Raw Data Analysis</div>', unsafe_allow_html=True)
+            st.markdown('<div style="color: #c5c5d2; margin-bottom: 1rem;">Original dataset before any transformations</div>', unsafe_allow_html=True)
+            st.markdown('</div>', unsafe_allow_html=True)
             
-            # Transformed Data Section (if available)
+            render_data_preview(df_original, "Data Preview", show_stats=True)
+            
+            st.markdown('<div style="margin: 2rem 0 1rem 0;">', unsafe_allow_html=True)
+            render_column_analysis(df_original)
+            st.markdown('</div>', unsafe_allow_html=True)
+            
+            st.markdown('<div style="margin: 2rem 0 1rem 0;">', unsafe_allow_html=True)
+            render_data_quality_summary(df_original)
+            st.markdown('</div>', unsafe_allow_html=True)
+            
+            st.markdown('<div style="margin: 2rem 0 1rem 0;">', unsafe_allow_html=True)
+            render_missing_data_heatmap(df_original)
+            st.markdown('</div>', unsafe_allow_html=True)
+            
+            # Transformed Data Section (if available) with clear demarcation
             if 'cleaned_df' in st.session_state:
-                st.markdown("---")
-                st.markdown('<div style="font-size: 1.75rem; font-weight: 600; color: #ececf1; margin: 2rem 0 1rem 0;">Transformed Data</div>', unsafe_allow_html=True)
+                st.markdown('<div style="margin-top: 3rem;"></div>', unsafe_allow_html=True)
+                st.markdown('<div style="background: linear-gradient(90deg, #065f46, #047857); padding: 1rem; border-radius: 8px; margin-bottom: 2rem; border-left: 4px solid #10b981;">', unsafe_allow_html=True)
+                st.markdown('<div style="font-size: 2rem; font-weight: 700; color: #ececf1; margin-bottom: 0.5rem;">✨ Transformed Data Analysis</div>', unsafe_allow_html=True)
+                st.markdown('<div style="color: #c5c5d2; margin-bottom: 1rem;">Dataset after AI-powered cleaning operations</div>', unsafe_allow_html=True)
+                st.markdown('</div>', unsafe_allow_html=True)
+                
                 render_data_preview(st.session_state['cleaned_df'], "Cleaned Data Preview", show_stats=True)
+                
+                # Show transformation impact with spacing
+                st.markdown('<div style="margin: 2rem 0 1rem 0;">', unsafe_allow_html=True)
+                operations_applied = []
+                if 'transformation_cells' in st.session_state:
+                    operations_applied = [cell['operation_name'] for cell in st.session_state['transformation_cells']]
+                render_transformation_summary(st.session_state['original_df'], st.session_state['cleaned_df'], operations_applied)
+                st.markdown('</div>', unsafe_allow_html=True)
+                
+                st.markdown('<div style="margin: 2rem 0 1rem 0;">', unsafe_allow_html=True)
                 render_column_analysis(st.session_state['cleaned_df'])
+                st.markdown('</div>', unsafe_allow_html=True)
+                
+                st.markdown('<div style="margin: 2rem 0 1rem 0;">', unsafe_allow_html=True)
                 render_data_quality_summary(st.session_state['cleaned_df'])
+                st.markdown('</div>', unsafe_allow_html=True)
+                
+                st.markdown('<div style="margin: 2rem 0 1rem 0;">', unsafe_allow_html=True)
+                render_statistical_comparison(st.session_state['original_df'], st.session_state['cleaned_df'])
+                st.markdown('</div>', unsafe_allow_html=True)
+                
+                st.markdown('<div style="margin: 2rem 0 1rem 0;">', unsafe_allow_html=True)
                 render_missing_data_heatmap(st.session_state['cleaned_df'])
+                st.markdown('</div>', unsafe_allow_html=True)
         
         with tab3:
             col1, col2 = st.columns([1, 1])

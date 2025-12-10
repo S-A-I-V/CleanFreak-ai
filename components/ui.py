@@ -47,7 +47,7 @@ def render_data_preview(df, title="Data Preview", show_stats=True):
             st.markdown(f'<div class="metric-card"><div class="metric-label">Duplicates</div><div class="metric-value">{df.duplicated().sum():,}</div></div>', unsafe_allow_html=True)
     
     st.markdown("<br>", unsafe_allow_html=True) # Spacing
-    st.dataframe(df.head(10), use_container_width=True, hide_index=False)
+    st.dataframe(df, use_container_width=True, hide_index=False, height=400)
 
 def render_comparison_view(df_before, df_after, tracker=None):
     """Render before/after comparison view"""
@@ -93,9 +93,7 @@ def render_cleaning_options(cleaning_operations):
         st.session_state.selected_operations = []
     
     # Start Card Wrapper
-    st.markdown('<div class="card">', unsafe_allow_html=True)
-    st.markdown('<div style="margin-bottom: 1rem; border-bottom: 1px solid #565869; padding-bottom: 10px; font-size: 1.25rem; font-weight: 600; color: #ececf1;">Select Operations</div>', unsafe_allow_html=True)
-    
+    st.markdown('<div class="card" style="margin-bottom: 1rem; border-bottom: 1px solid #565869; padding-bottom: 20px; font-size: 1.25rem; font-weight: 600; color: #ececf1;">Select Operations</div>', unsafe_allow_html=True)    
     # Use 2 Columns to make the UI look denser and cleaner
     col1, col2 = st.columns(2)
     
@@ -294,47 +292,66 @@ def render_chat_interface(agent, df):
                 """, unsafe_allow_html=True)
         else:
             st.markdown("""
-                <div style="text-align: center; padding: 4rem 2rem; color: #c5c5d2;">
-                    <div style="color: #ececf1; font-size: 2rem; font-weight: 600; margin-bottom: 1rem;">How can I help you today?</div>
-                    <p>Ask me to analyze your data or perform cleaning operations.</p>
-                    <p style="font-size: 0.9rem; margin-top: 1rem;">Try: "Remove duplicates and fix missing values"</p>
+                <div style="text-align: center; padding: 2rem 1rem; color: #c5c5d2;">
+                    <div style="color: #ececf1; font-size: 1.5rem; font-weight: 600; margin-bottom: 1rem;">👋 Hi! I'm your data cleaning assistant</div>
+                    <p>I can help you clean your data using natural language. Just tell me what you want to do!</p>
+                    <div style="margin-top: 1.5rem; font-size: 0.9rem;">
+                        <p><strong>Try saying:</strong></p>
+                        <p>• "Find issues in my data"</p>
+                        <p>• "Remove duplicates and fix missing values"</p>
+                        <p>• "Clean everything"</p>
+                        <p>• "Fix the data types in my dataset"</p>
+                    </div>
                 </div>
             """, unsafe_allow_html=True)
     
     # Quick Actions
-    st.markdown('<div style="font-size: 1.25rem; font-weight: 600; color: #ececf1; margin-top: 1.5rem; margin-bottom: 0.5rem;">Quick Actions</div>', unsafe_allow_html=True)
+    st.markdown('<div style="font-size: 1.1rem; font-weight: 600; color: #ececf1; margin-top: 1.5rem; margin-bottom: 0.5rem;">Quick Actions</div>', unsafe_allow_html=True)
     c1, c2, c3, c4 = st.columns(4)
     
     with c1: 
-        if st.button("Clean All", use_container_width=True, key="quick_clean_all"): 
+        if st.button("🧹 Clean All", use_container_width=True, key="quick_clean_all", help="Remove duplicates, fix types, fill missing values"): 
             return "clean_all"
     with c2:
-        if st.button("Find Issues", use_container_width=True, key="quick_find_issues"):
+        if st.button("🔍 Find Issues", use_container_width=True, key="quick_find_issues", help="Analyze data quality and identify problems"):
             return "find_issues"
     with c3:
-        if st.button("Remove Dups", use_container_width=True, key="quick_remove_dups"):
+        if st.button("🗑️ Remove Dups", use_container_width=True, key="quick_remove_dups", help="Remove duplicate rows"):
             return "remove_duplicates"
     with c4:
-        if st.button("Fix Types", use_container_width=True, key="quick_fix_types"):
+        if st.button("🔧 Fix Types", use_container_width=True, key="quick_fix_types", help="Convert columns to correct data types"):
             return "fix_data_types"
     
-    # Input Area
+    # Input Area with form for Enter key support
     st.markdown('<div style="margin-top: 1rem;">', unsafe_allow_html=True)
-    user_input = st.text_input(
-        "Message DataClean AI...", 
-        key="chat_input_field", 
-        label_visibility="collapsed", 
-        placeholder="E.g., 'Remove rows where age is missing'"
-    )
     
-    col1, col2 = st.columns([6, 1])
-    with col2:
-        send_button = st.button("Send", type="primary", use_container_width=True, key="send_chat")
+    with st.form(key="chat_form", clear_on_submit=True):
+        col1, col2 = st.columns([6, 1])
+        
+        with col1:
+            user_input = st.text_input(
+                "Message DataClean AI...", 
+                key="chat_input_field", 
+                label_visibility="collapsed", 
+                placeholder="E.g., 'Remove duplicates and fill missing values' or 'What issues do you see in my data?'"
+            )
+        
+        with col2:
+            send_button = st.form_submit_button("Send", type="primary", use_container_width=True)
+    
     st.markdown('</div>', unsafe_allow_html=True)
     
-    # Handle user input
+    # Handle user input - make it more responsive
     if send_button and user_input:
-        return user_input
+        # Store the input and trigger processing
+        st.session_state['pending_user_input'] = user_input
+        st.rerun()
+    
+    # Check for pending input
+    if 'pending_user_input' in st.session_state:
+        pending_input = st.session_state['pending_user_input']
+        del st.session_state['pending_user_input']
+        return pending_input
     
     return None
 
