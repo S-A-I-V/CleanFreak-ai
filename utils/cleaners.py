@@ -100,7 +100,7 @@ def fix_data_types(df):
                 else:
                     # Try datetime conversion
                     try:
-                        date_converted = pd.to_datetime(df[col], errors='coerce')
+                        date_converted = pd.to_datetime(df[col], errors='coerce', format='mixed')
                         valid_dates = date_converted.notna().sum()
                         if total_non_null > 0 and (valid_dates / total_non_null) > 0.4:
                             before_nulls = df[col].isna().sum()

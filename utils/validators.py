@@ -74,7 +74,7 @@ def parse_date_smart(date_val):
     
     # Try pandas auto-detection as fallback
     try:
-        parsed = pd.to_datetime(date_str, infer_datetime_format=True)
+        parsed = pd.to_datetime(date_str)
         # Validate reasonable date range (1900-2100)
         if parsed.year >= 1900 and parsed.year <= 2100:
             return parsed
