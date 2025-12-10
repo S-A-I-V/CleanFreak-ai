@@ -173,8 +173,16 @@ Be conversational and explain your reasoning. Now respond to: """
         # Extract actions from response
         if "ACTIONS:" in response:
             actions_line = response.split("ACTIONS:")[1].split("\n")[0]
-            actions = [a.strip() for a in actions_line.split(",")]
-            result["actions"] = actions
+            # Handle both comma-separated and bracket format
+            actions_line = actions_line.strip()
+            if actions_line.startswith('[') and actions_line.endswith(']'):
+                actions_line = actions_line[1:-1]  # Remove brackets
+            
+            if actions_line.strip() == "[]" or not actions_line.strip():
+                result["actions"] = []
+            else:
+                actions = [a.strip() for a in actions_line.split(",") if a.strip()]
+                result["actions"] = actions
         
         # Clean up message (remove ACTIONS line)
         message = response.split("ACTIONS:")[0].strip()

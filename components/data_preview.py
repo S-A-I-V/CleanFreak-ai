@@ -31,7 +31,7 @@ def render_file_preview(uploaded_file):
         uploaded_file.seek(0)
         
         st.markdown('<div style="font-size: 1.25rem; font-weight: 600; color: #ececf1; margin-bottom: 0.5rem;">Sample Data</div>', unsafe_allow_html=True)
-        st.dataframe(df.head(5), use_container_width=True)
+        st.dataframe(df.head(5), width='stretch')
         
         # Quick stats
         col1, col2, col3, col4 = st.columns(4)
@@ -84,7 +84,7 @@ def render_column_analysis(df):
         
         analysis_data.append(col_data)
     
-    st.dataframe(pd.DataFrame(analysis_data), use_container_width=True, hide_index=True)
+    st.dataframe(pd.DataFrame(analysis_data), width='stretch', hide_index=True)
 
 def render_data_quality_summary(df):
     """Render comprehensive data quality summary with data science metrics"""
@@ -211,6 +211,6 @@ def render_statistical_comparison(df_before, df_after):
                 })
         
         if comparison_data:
-            st.dataframe(pd.DataFrame(comparison_data), use_container_width=True, hide_index=True)
+            st.dataframe(pd.DataFrame(comparison_data), width='stretch', hide_index=True)
     else:
         st.info("No numeric columns available for statistical comparison.")

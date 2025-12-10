@@ -39,9 +39,11 @@ class AppController:
             "remove_duplicates": remove_duplicates,
             "fix_data_types": fix_data_types,
             "impute_missing": impute_missing_values,
+            "impute_missing_values": impute_missing_values,
             "remove_outliers": remove_outliers,
             "standardize_text": standardize_text,
-            "remove_empty": remove_empty_rows
+            "remove_empty": remove_empty_rows,
+            "remove_empty_rows": remove_empty_rows
         }
         self.ai_advisor = AIDataAdvisor()
         self.conversational_agent = ConversationalAgent()
@@ -89,15 +91,18 @@ class AppController:
         })
         
         # Execute actions if any
-        if response.get('actions'):
-            actions = response['actions']
+        if response.get('actions') and response['actions'] != []:
+            actions = [a.strip() for a in response['actions'] if a.strip()]
             
             # Map actions to operation keys
             valid_actions = []
             for action in actions:
-                action_clean = action.strip().lower()
+                action_clean = action.strip().lower().replace(' ', '_')
+                # Handle common variations
                 if action_clean in self.cleaning_operations_map:
                     valid_actions.append(action_clean)
+                elif action_clean == 'impute_missing':
+                    valid_actions.append('impute_missing_values')
             
             if valid_actions:
                 with st.spinner("Applying transformations..."):
@@ -111,14 +116,23 @@ class AppController:
                     # Mark as cleaned by AI, not manual
                     st.session_state['cleaned_by_manual'] = False
                 
-                # Add success message to chat
+                # Add detailed success message to chat
+                operations_applied = []
+                if 'transformation_cells' in st.session_state:
+                    operations_applied = [cell['operation_name'] for cell in st.session_state['transformation_cells']]
+                
+                success_msg = f"✅ Successfully applied {len(valid_actions)} operations:\n"
+                for i, op in enumerate(operations_applied, 1):
+                    result = st.session_state['transformation_cells'][i-1]['result']
+                    success_msg += f"\n{i}. {op}: {result:,} changes"
+                
                 st.session_state.chat_history.append({
                     'role': 'assistant',
-                    'content': f"Successfully applied {len(valid_actions)} operations! Check the results below."
+                    'content': success_msg
                 })
                 
-                # Don't rerun immediately - let the results display first
-                return
+                # Force rerun to show results
+                st.rerun()
     
     def _handle_file_upload(self, uploaded_file):
         """Handle file upload and processing"""
@@ -175,10 +189,10 @@ class AppController:
                 col1, col2 = st.columns(2)
                 with col1:
                     st.markdown("**Original Data**")
-                    st.dataframe(df_original.head(3), use_container_width=True, height=150)
+                    st.dataframe(df_original.head(3), width='stretch', height=150)
                 with col2:
                     st.markdown("**Cleaned Data**")
-                    st.dataframe(st.session_state['cleaned_df'].head(3), use_container_width=True, height=150)
+                    st.dataframe(st.session_state['cleaned_df'].head(3), width='stretch', height=150)
                 
                 # Transformation summary
                 st.markdown('<div style="font-size: 1.1rem; font-weight: 600; color: #ececf1; margin: 1rem 0 0.5rem 0;">What I Did:</div>', unsafe_allow_html=True)
@@ -195,7 +209,7 @@ class AppController:
                     file_name=filename,
                     mime="text/csv",
                     type="primary",
-                    use_container_width=True
+                    width='stretch'
                 )
         
         with tab2:
@@ -257,7 +271,7 @@ class AppController:
             col1, col2 = st.columns([1, 1])
             with col1:
                 st.markdown('<div style="font-size: 1.25rem; font-weight: 600; color: #ececf1; margin-bottom: 0.5rem;">AI Analysis</div>', unsafe_allow_html=True)
-                if st.button("Analyze Quality", use_container_width=True):
+                if st.button("Analyze Quality", width='stretch'):
                     with st.spinner("Analyzing..."):
                         insights = self.ai_advisor.analyze_dataset(df_original)
                         st.session_state['ai_insights'] = insights
@@ -268,7 +282,7 @@ class AppController:
             with col2:
                 selected_operations = render_cleaning_options(CLEANING_OPERATIONS)
                 
-                if st.button("Run Cleaning", type="primary", use_container_width=True):
+                if st.button("Run Cleaning", type="primary", width='stretch'):
                     if not selected_operations:
                         st.warning("Select an operation first.")
                     else:

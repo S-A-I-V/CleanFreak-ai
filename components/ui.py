@@ -47,7 +47,7 @@ def render_data_preview(df, title="Data Preview", show_stats=True):
             st.markdown(f'<div class="metric-card"><div class="metric-label">Duplicates</div><div class="metric-value">{df.duplicated().sum():,}</div></div>', unsafe_allow_html=True)
     
     st.markdown("<br>", unsafe_allow_html=True) # Spacing
-    st.dataframe(df, use_container_width=True, hide_index=False, height=400)
+    st.dataframe(df, width='stretch', hide_index=False, height=400)
 
 def render_comparison_view(df_before, df_after, tracker=None):
     """Render before/after comparison view"""
@@ -57,7 +57,7 @@ def render_comparison_view(df_before, df_after, tracker=None):
     
     with col1:
         st.markdown('<div class="card" style="margin-bottom: 10px;"><strong>Original Data</strong></div>', unsafe_allow_html=True)
-        st.dataframe(df_before.head(10), use_container_width=True)
+        st.dataframe(df_before.head(10), width='stretch')
         st.caption(f"Rows: {len(df_before):,} | Missing: {df_before.isna().sum().sum():,}")
     
     with col2:
@@ -78,11 +78,11 @@ def render_comparison_view(df_before, df_after, tracker=None):
             
             try:
                 styled_df = df_display.style.apply(highlight_modifications, axis=1)
-                st.dataframe(styled_df, use_container_width=True)
+                st.dataframe(styled_df, width='stretch')
             except:
-                st.dataframe(df_display, use_container_width=True)
+                st.dataframe(df_display, width='stretch')
         else:
-            st.dataframe(df_after.head(10), use_container_width=True)
+            st.dataframe(df_after.head(10), width='stretch')
         
         st.caption(f"Rows: {len(df_after):,} | Missing: {df_after.isna().sum().sum():,}")
 
@@ -160,6 +160,7 @@ def render_metrics(original_row_count, rows_removed, cells_corrected, original_n
 def render_operation_breakdown(operation_results):
     """Render operation breakdown"""
     st.markdown('<div style="font-size: 1.75rem; font-weight: 600; color: #ececf1; margin-bottom: 1rem;">Operation Breakdown</div>', unsafe_allow_html=True)
+    st.markdown('<div style="margin-bottom: 0.5rem;"></div>', unsafe_allow_html=True)
     with st.expander("View Details", expanded=True):
         for operation, result in operation_results:
             st.markdown(f"""
@@ -186,9 +187,9 @@ def render_highlighted_data(df, tracker):
     
     try:
         styled_df = df_display.style.apply(highlight_modifications, axis=1)
-        st.dataframe(styled_df, use_container_width=True)
+        st.dataframe(styled_df, width='stretch')
     except:
-        st.dataframe(df_display, use_container_width=True)
+        st.dataframe(df_display, width='stretch')
     
     st.markdown(f"""
         <div style="margin-top: 10px;">
@@ -221,9 +222,9 @@ def render_deleted_rows(df_original, tracker):
                 
                 try:
                     styled_deleted = deleted_df.style.apply(highlight_deleted, axis=1)
-                    st.dataframe(styled_deleted, use_container_width=True)
+                    st.dataframe(styled_deleted, width='stretch')
                 except:
-                    st.dataframe(deleted_df, use_container_width=True)
+                    st.dataframe(deleted_df, width='stretch')
                 
                 if deleted_count > 20:
                     st.caption(f"Showing first 20 of {deleted_count} deleted rows")
@@ -242,7 +243,7 @@ def render_download_button(csv_buffer, filename):
             file_name=filename,
             mime="text/csv",
             type="primary",
-            use_container_width=True
+            width='stretch'
         )
 
 def render_ai_insights(insights):
@@ -310,16 +311,16 @@ def render_chat_interface(agent, df):
     c1, c2, c3, c4 = st.columns(4)
     
     with c1: 
-        if st.button("🧹 Clean All", use_container_width=True, key="quick_clean_all", help="Remove duplicates, fix types, fill missing values"): 
+        if st.button("🧹 Clean All", width='stretch', key="quick_clean_all", help="Remove duplicates, fix types, fill missing values"): 
             return "clean_all"
     with c2:
-        if st.button("🔍 Find Issues", use_container_width=True, key="quick_find_issues", help="Analyze data quality and identify problems"):
+        if st.button("🔍 Find Issues", width='stretch', key="quick_find_issues", help="Analyze data quality and identify problems"):
             return "find_issues"
     with c3:
-        if st.button("🗑️ Remove Dups", use_container_width=True, key="quick_remove_dups", help="Remove duplicate rows"):
+        if st.button("🗑️ Remove Dups", width='stretch', key="quick_remove_dups", help="Remove duplicate rows"):
             return "remove_duplicates"
     with c4:
-        if st.button("🔧 Fix Types", use_container_width=True, key="quick_fix_types", help="Convert columns to correct data types"):
+        if st.button("🔧 Fix Types", width='stretch', key="quick_fix_types", help="Convert columns to correct data types"):
             return "fix_data_types"
     
     # Input Area with form for Enter key support
@@ -337,7 +338,7 @@ def render_chat_interface(agent, df):
             )
         
         with col2:
-            send_button = st.form_submit_button("Send", type="primary", use_container_width=True)
+            send_button = st.form_submit_button("Send", type="primary", width='stretch')
     
     st.markdown('</div>', unsafe_allow_html=True)
     

@@ -132,19 +132,19 @@ def impute_missing_values(df):
             # Fill numeric with median (more robust than mean for outliers)
             median_val = df[col].median()
             if pd.notna(median_val):
-                df[col].fillna(median_val, inplace=True)
+                df.loc[:, col] = df[col].fillna(median_val)
         elif df[col].dtype == 'datetime64[ns]':
             # Fill datetime with mode or median
             if not df[col].mode().empty:
-                df[col].fillna(df[col].mode()[0], inplace=True)
+                df.loc[:, col] = df[col].fillna(df[col].mode()[0])
         else:
             # Fill categorical with mode
             mode_values = df[col].mode()
             if not mode_values.empty:
-                df[col].fillna(mode_values[0], inplace=True)
+                df.loc[:, col] = df[col].fillna(mode_values[0])
             else:
                 # If no mode, fill with 'Unknown' for text columns
-                df[col].fillna('Unknown', inplace=True)
+                df.loc[:, col] = df[col].fillna('Unknown')
         
         after_nulls = df[col].isna().sum()
         filled += (before_nulls - after_nulls)

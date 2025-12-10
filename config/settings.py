@@ -271,6 +271,33 @@ def load_custom_css():
         .cell-output {
             padding: 1rem;
         }
+        
+        /* Fix expander overlapping issues */
+        .streamlit-expanderHeader {
+            background-color: #444654 !important;
+            border: 1px solid #565869 !important;
+            border-radius: 6px !important;
+            margin-bottom: 0.5rem !important;
+            z-index: 1 !important;
+        }
+        .streamlit-expanderContent {
+            background-color: #444654 !important;
+            border: 1px solid #565869 !important;
+            border-top: none !important;
+            border-radius: 0 0 6px 6px !important;
+            margin-bottom: 1rem !important;
+            z-index: 1 !important;
+        }
+        
+        /* Fix form submit button positioning */
+        .stForm > div:last-child {
+            margin-top: 0.5rem !important;
+        }
+        
+        /* Ensure proper spacing between elements */
+        .element-container {
+            margin-bottom: 1rem !important;
+        }
         </style>
     """, unsafe_allow_html=True)
 
