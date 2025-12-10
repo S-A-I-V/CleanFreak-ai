@@ -50,7 +50,14 @@ class AppController:
     
     def run(self):
         """Run the main application"""
-        # render_header()
+        # App header
+        st.markdown("""
+        <div style="text-align: center; margin-bottom: 2rem; padding: 1rem 0;">
+            <div style="font-size: 3rem; font-weight: 700; background: linear-gradient(to right, #10a37f, #2e8b57); -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: 0.5rem;">DataClean AI</div>
+            <div style="color: #c5c5d2; font-size: 1.1rem;">Intelligent Data Cleaning Tool</div>
+        </div>
+        """, unsafe_allow_html=True)
+        
         uploaded_file = render_file_uploader()
         
         if uploaded_file is not None:

@@ -359,8 +359,7 @@ def render_chat_interface(agent, df):
 def render_instructions():
     """Render landing page"""
     st.markdown("""
-    <div style="text-align: center; margin-top: 3rem; margin-bottom: 3rem;">
-        <div style="font-size: 3rem; margin-bottom: 1rem; background: linear-gradient(to right, #10a37f, #2e8b57); -webkit-background-clip: text; -webkit-text-fill-color: transparent; font-weight: 700;">DataClean AI</div>
+    <div style="text-align: center; margin-top: 2rem; margin-bottom: 2rem;">
         <p style="color: #c5c5d2; font-size: 1.2rem;">
             The modern way to clean data. Fast, Intelligent, Visual.
         </p>
