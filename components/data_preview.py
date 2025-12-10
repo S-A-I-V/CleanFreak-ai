@@ -8,7 +8,7 @@ from io import BytesIO
 
 def render_file_preview(uploaded_file):
     """Render file preview immediately after upload"""
-    st.markdown("### File Overview")
+    st.markdown('<div style="font-size: 1.75rem; font-weight: 600; color: #ececf1; margin-bottom: 1rem;">File Overview</div>', unsafe_allow_html=True)
     
     # File info
     col1, col2, col3 = st.columns(3)
@@ -29,7 +29,7 @@ def render_file_preview(uploaded_file):
         
         uploaded_file.seek(0)
         
-        st.markdown("#### Sample Data")
+        st.markdown('<div style="font-size: 1.25rem; font-weight: 600; color: #ececf1; margin-bottom: 0.5rem;">Sample Data</div>', unsafe_allow_html=True)
         st.dataframe(df.head(5), use_container_width=True)
         
         # Quick stats
@@ -51,7 +51,7 @@ def render_file_preview(uploaded_file):
 
 def render_column_analysis(df):
     """Render detailed column analysis"""
-    st.markdown("### Column Analysis")
+    st.markdown('<div style="font-size: 1.75rem; font-weight: 600; color: #ececf1; margin-bottom: 1rem;">Column Analysis</div>', unsafe_allow_html=True)
     
     analysis_data = []
     for col in df.columns:
@@ -69,7 +69,7 @@ def render_column_analysis(df):
 
 def render_data_quality_summary(df):
     """Render data quality summary"""
-    st.markdown("### Quality Metrics")
+    st.markdown('<div style="font-size: 1.75rem; font-weight: 600; color: #ececf1; margin-bottom: 1rem;">Quality Metrics</div>', unsafe_allow_html=True)
     
     total_cells = len(df) * len(df.columns)
     null_cells = df.isna().sum().sum()
@@ -78,14 +78,14 @@ def render_data_quality_summary(df):
     col1, col2 = st.columns(2)
     
     with col1:
-        st.markdown('<div class="card"><h4>Completeness</h4>', unsafe_allow_html=True)
+        st.markdown('<div class="card"><div style="font-size: 1.25rem; font-weight: 600; color: #ececf1; margin-bottom: 0.5rem;">Completeness</div>', unsafe_allow_html=True)
         completeness = ((total_cells - null_cells) / total_cells * 100) if total_cells > 0 else 0
         st.progress(completeness / 100)
         st.caption(f"{completeness:.1f}% filled")
         st.markdown('</div>', unsafe_allow_html=True)
     
     with col2:
-        st.markdown('<div class="card"><h4>Uniqueness</h4>', unsafe_allow_html=True)
+        st.markdown('<div class="card"><div style="font-size: 1.25rem; font-weight: 600; color: #ececf1; margin-bottom: 0.5rem;">Uniqueness</div>', unsafe_allow_html=True)
         uniqueness = ((len(df) - duplicate_rows) / len(df) * 100) if len(df) > 0 else 0
         st.progress(uniqueness / 100)
         st.caption(f"{uniqueness:.1f}% unique rows")
@@ -94,5 +94,5 @@ def render_data_quality_summary(df):
 def render_diff_view(df_before, df_after, tracker):
     """Render simple text-based diff summary"""
     if tracker.modified_cells:
-        st.markdown("### Change Log")
+        st.markdown('<div style="font-size: 1.75rem; font-weight: 600; color: #ececf1; margin-bottom: 1rem;">Change Log</div>', unsafe_allow_html=True)
         st.info(f"{len(tracker.modified_cells)} cells modified. See 'Cleaned Data' view for details.")

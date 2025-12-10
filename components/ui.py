@@ -31,7 +31,7 @@ def render_file_uploader():
 def render_data_preview(df, title="Data Preview", show_stats=True):
     """Render clean data preview with statistics"""
     # Added wrapper for better visual hierarchy
-    st.markdown(f"### {title}")
+    st.markdown(f'<div style="font-size: 1.75rem; font-weight: 600; color: #ececf1; margin-bottom: 1rem;">{title}</div>', unsafe_allow_html=True)
     
     if show_stats:
         # Improved metric card spacing
@@ -51,7 +51,7 @@ def render_data_preview(df, title="Data Preview", show_stats=True):
 
 def render_comparison_view(df_before, df_after, tracker=None):
     """Render before/after comparison view"""
-    st.markdown("### Before & After Comparison")
+    st.markdown('<div style="font-size: 1.75rem; font-weight: 600; color: #ececf1; margin-bottom: 1rem;">Before & After Comparison</div>', unsafe_allow_html=True)
     
     col1, col2 = st.columns(2)
     
@@ -92,7 +92,7 @@ def render_cleaning_options(cleaning_operations):
     
     # Start Card Wrapper
     st.markdown('<div class="card">', unsafe_allow_html=True)
-    st.markdown('<h4 style="margin-bottom: 1rem; border-bottom: 1px solid #565869; padding-bottom: 10px;">Select Operations</h4>', unsafe_allow_html=True)
+    st.markdown('<div style="margin-bottom: 1rem; border-bottom: 1px solid #565869; padding-bottom: 10px; font-size: 1.25rem; font-weight: 600; color: #ececf1;">Select Operations</div>', unsafe_allow_html=True)
     
     # Use 2 Columns to make the UI look denser and cleaner
     col1, col2 = st.columns(2)
@@ -115,7 +115,7 @@ def render_cleaning_options(cleaning_operations):
 
 def render_metrics(original_row_count, rows_removed, cells_corrected, original_null_count, final_null_count):
     """Render clean metrics"""
-    st.markdown("### Cleaning Results")
+    st.markdown('<div style="font-size: 1.75rem; font-weight: 600; color: #ececf1; margin-bottom: 1rem;">Cleaning Results</div>', unsafe_allow_html=True)
     
     col1, col2, col3, col4 = st.columns(4)
     
@@ -153,7 +153,7 @@ def render_metrics(original_row_count, rows_removed, cells_corrected, original_n
 
 def render_operation_breakdown(operation_results):
     """Render operation breakdown"""
-    st.markdown("### Operation Breakdown")
+    st.markdown('<div style="font-size: 1.75rem; font-weight: 600; color: #ececf1; margin-bottom: 1rem;">Operation Breakdown</div>', unsafe_allow_html=True)
     with st.expander("View Details", expanded=True):
         for operation, result in operation_results:
             st.markdown(f"""
@@ -165,7 +165,7 @@ def render_operation_breakdown(operation_results):
 
 def render_highlighted_data(df, tracker):
     """Render cleaned data with highlighted modifications"""
-    st.subheader("Deep Dive: Changes")
+    st.markdown('<div style="font-size: 1.75rem; font-weight: 600; color: #ececf1; margin-bottom: 1rem;">Deep Dive: Changes</div>', unsafe_allow_html=True)
     
     df_display = df.head(20).copy()
     if not df_display.index.is_unique:
@@ -195,7 +195,7 @@ def render_deleted_rows(df_original, tracker):
     deleted_count = len(tracker.deleted_rows)
     
     if deleted_count > 0:
-        st.subheader(f"Deleted Rows ({deleted_count})")
+        st.markdown(f'<div style="font-size: 1.75rem; font-weight: 600; color: #ececf1; margin-bottom: 1rem;">Deleted Rows ({deleted_count})</div>', unsafe_allow_html=True)
         with st.expander("Show removed data"):
             try:
                 if tracker.deleted_data and len(tracker.deleted_data) > 0:
@@ -227,7 +227,7 @@ def render_deleted_rows(df_original, tracker):
 def render_download_button(csv_buffer, filename):
     """Render download button"""
     st.markdown("---")
-    st.subheader("Export")
+    st.markdown('<div style="font-size: 1.75rem; font-weight: 600; color: #ececf1; margin-bottom: 1rem;">Export</div>', unsafe_allow_html=True)
     col1, col2 = st.columns([1, 2])
     with col1:
         st.download_button(
@@ -287,14 +287,14 @@ def render_chat_interface(agent, df):
         else:
             st.markdown("""
                 <div style="text-align: center; padding: 4rem 2rem; color: #c5c5d2;">
-                    <h2 style="color: #ececf1;">How can I help you today?</h2>
+                    <div style="color: #ececf1; font-size: 2rem; font-weight: 600; margin-bottom: 1rem;">How can I help you today?</div>
                     <p>Ask me to analyze your data or perform cleaning operations.</p>
                     <p style="font-size: 0.9rem; margin-top: 1rem;">Try: "Remove duplicates and fix missing values"</p>
                 </div>
             """, unsafe_allow_html=True)
     
     # Quick Actions
-    st.markdown("#### Quick Actions")
+    st.markdown('<div style="font-size: 1.25rem; font-weight: 600; color: #ececf1; margin-top: 1.5rem; margin-bottom: 0.5rem;">Quick Actions</div>', unsafe_allow_html=True)
     c1, c2, c3, c4 = st.columns(4)
     
     with c1: 
@@ -334,7 +334,7 @@ def render_instructions():
     """Render landing page"""
     st.markdown("""
     <div style="text-align: center; margin-top: 3rem; margin-bottom: 3rem;">
-        <h1 style="font-size: 3rem; margin-bottom: 1rem; background: linear-gradient(to right, #10a37f, #2e8b57); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">DataClean AI</h1>
+        <div style="font-size: 3rem; margin-bottom: 1rem; background: linear-gradient(to right, #10a37f, #2e8b57); -webkit-background-clip: text; -webkit-text-fill-color: transparent; font-weight: 700;">DataClean AI</div>
         <p style="color: #c5c5d2; font-size: 1.2rem;">
             The modern way to clean data. Fast, Intelligent, Visual.
         </p>
@@ -345,21 +345,21 @@ def render_instructions():
     with col1:
         st.markdown("""
             <div class="card">
-                <h3>Lightning Fast</h3>
+                <div style="font-size: 1.5rem; font-weight: 600; color: #ececf1; margin-bottom: 0.5rem;">Lightning Fast</div>
                 <p style="font-size: 0.95rem; color: #c5c5d2;">Process thousands of rows instantly using optimized pandas algorithms.</p>
             </div>
         """, unsafe_allow_html=True)
     with col2:
         st.markdown("""
             <div class="card">
-                <h3>AI Powered</h3>
+                <div style="font-size: 1.5rem; font-weight: 600; color: #ececf1; margin-bottom: 0.5rem;">AI Powered</div>
                 <p style="font-size: 0.95rem; color: #c5c5d2;">Chat with your data using natural language. Just ask and it's done.</p>
             </div>
         """, unsafe_allow_html=True)
     with col3:
         st.markdown("""
             <div class="card">
-                <h3>Visual Tracking</h3>
+                <div style="font-size: 1.5rem; font-weight: 600; color: #ececf1; margin-bottom: 0.5rem;">Visual Tracking</div>
                 <p style="font-size: 0.95rem; color: #c5c5d2;">See exactly what changed. Every modification and deletion is highlighted.</p>
             </div>
         """, unsafe_allow_html=True)

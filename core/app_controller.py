@@ -12,7 +12,7 @@ from utils.change_tracker import ChangeTracker
 from utils.ai_advisor import AIDataAdvisor
 from utils.conversational_agent import ConversationalAgent
 from components.ui import (
-    render_header, render_file_uploader, render_data_preview,
+    render_file_uploader, render_data_preview,
     render_cleaning_options, render_metrics, render_operation_breakdown,
     render_download_button, render_instructions, render_deleted_rows,
     render_highlighted_data, render_ai_insights, render_chat_interface,
@@ -48,7 +48,7 @@ class AppController:
     
     def run(self):
         """Run the main application"""
-        render_header()
+        # render_header()
         uploaded_file = render_file_uploader()
         
         if uploaded_file is not None:
@@ -154,7 +154,7 @@ class AppController:
         with tab3:
             col1, col2 = st.columns([1, 1])
             with col1:
-                st.markdown("#### AI Analysis")
+                st.markdown('<div style="font-size: 1.25rem; font-weight: 600; color: #ececf1; margin-bottom: 0.5rem;">AI Analysis</div>', unsafe_allow_html=True)
                 if st.button("Analyze Quality", use_container_width=True):
                     with st.spinner("Analyzing..."):
                         insights = self.ai_advisor.analyze_dataset(df_original)
@@ -260,11 +260,11 @@ class AppController:
                         transformation_cells=None):
         
         st.markdown("---")
-        st.markdown("## Transformation Results")
+        st.markdown('<div style="font-size: 2rem; font-weight: 600; color: #ececf1; margin-top: 1rem; margin-bottom: 1rem;">Transformation Results</div>', unsafe_allow_html=True)
         
         # Show notebook-style cells if available
         if transformation_cells:
-            st.markdown("### Transformation Steps")
+            st.markdown('<div style="font-size: 1.75rem; font-weight: 600; color: #ececf1; margin-bottom: 1rem;">Transformation Steps</div>', unsafe_allow_html=True)
             for cell in transformation_cells:
                 render_notebook_cell(
                     cell['cell_number'],

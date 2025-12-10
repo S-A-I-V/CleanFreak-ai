@@ -65,7 +65,7 @@ def render_transformation_stats(df_before, df_after, operation_result):
 
 def render_analytics_dashboard(df_original, df_cleaned, tracker):
     """Render comprehensive analytics dashboard"""
-    st.markdown("### Data Transformation Analytics")
+    st.markdown('<div style="font-size: 1.75rem; font-weight: 600; color: #ececf1; margin-bottom: 1rem;">Data Transformation Analytics</div>', unsafe_allow_html=True)
     
     # Overall metrics
     col1, col2, col3, col4 = st.columns(4)
@@ -119,7 +119,7 @@ def render_analytics_dashboard(df_original, df_cleaned, tracker):
     
     # Column-level analysis
     st.markdown("---")
-    st.markdown("### Column-Level Changes")
+    st.markdown('<div style="font-size: 1.75rem; font-weight: 600; color: #ececf1; margin-bottom: 1rem;">Column-Level Changes</div>', unsafe_allow_html=True)
     
     column_changes = []
     for col in df_original.columns:
@@ -168,7 +168,7 @@ def calculate_quality_score(df):
 
 def render_missing_data_heatmap(df):
     """Render missing data visualization"""
-    st.markdown("### Missing Data Heatmap")
+    st.markdown('<div style="font-size: 1.75rem; font-weight: 600; color: #ececf1; margin-bottom: 1rem;">Missing Data Heatmap</div>', unsafe_allow_html=True)
     
     missing_data = df.isna().sum()
     missing_pct = (missing_data / len(df) * 100).round(2)
@@ -190,7 +190,7 @@ def render_missing_data_heatmap(df):
 
 def render_data_insights(df_original, df_cleaned):
     """Render intelligent insights about the data transformation"""
-    st.markdown("### Insights & Recommendations")
+    st.markdown('<div style="font-size: 1.75rem; font-weight: 600; color: #ececf1; margin-bottom: 1rem;">Insights & Recommendations</div>', unsafe_allow_html=True)
     
     insights = []
     
