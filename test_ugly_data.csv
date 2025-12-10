@@ -1,0 +1,21 @@
+name,email,date_joined,price,age,phone,description
+John Doe,john@example.com,2023-01-15,$1,200.50,25,+1-555-0100,Great customer
+Jane Smith,invalid-email,15/02/2023,$850.00,30,(555) 123-4567,  Needs   follow up  
+Bob Johnson,bob@test.com,2023-03-20,$2,500.00,35,555.987.6543,VIP client!!!
+John Doe,john@example.com,2023-01-15,$1,200.50,25,+1-555-0100,Great customer
+Alice Brown,<alice@company.com>,20-04-2023,€3,400.00,28,+44 20 7946 0958,   
+Charlie Wilson,charlie.wilson@email,2023/05/10,$950.75,999,invalid phone,N/A
+Diana Prince,"diana@wonder.com",06.15.2023,£1,800.00,32,+1 (555) 246-8135,null
+,empty@row.com,,,,,
+Eve Adams,eve@test.com,2023-07-20,$4,200.00,150,555-0199,URGENT!!!
+Frank Miller,FRANK@EXAMPLE.COM,25-08-2023,2100.00,29,+15550123,good customer
+Grace Lee,grace  @  test.com,2023/09/30,  $5,500.99  ,27,555 0145,None
+Henry Ford,henry.ford,10/31/2023,$$$6,750.00,45,1234567,Best client ever
+Ivy Chen,ivy@test..com,2023-11-15,7200,31,+1 555 0167,na
+Jack Ryan,jack@,invalid date,price: $8,100,28,555-CALL,Regular customer
+Kate Bishop,@kate.com,2023-12-01,9000.00.00,26,555.0.189,  multiple   spaces  
+Leo Martinez,leo@example.com,01-01-2024,$10,500,33,+1-555-0178,Excellent
+Mia Wong,mia@test.com,2024/01/15,€11,200.50,24,555-0190,New customer
+Nina Patel,NINA@TEST.COM,15.01.2024,£12,300.00,29,+44-555-0123,VIP
+Oscar Green,oscar@example.com,2024-01-20,$13,400.50,35,555-0145,Good
+Paul White,paul@test.com,20/01/2024,14500,31,+1 (555) 0156,Regular
