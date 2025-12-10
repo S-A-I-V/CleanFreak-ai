@@ -11,36 +11,81 @@ def render_notebook_cell(cell_number, operation_name, df_before, df_after, track
     """Render a single notebook-style cell showing transformation"""
     
     st.markdown(f"""
-        <div class="notebook-cell">
-            <div class="cell-header">
-                <span class="cell-number">In [{cell_number}]:</span>
-                <span class="cell-operation">{operation_name}</span>
+        <div style="
+            background-color: #444654;
+            border: 1px solid #565869;
+            border-radius: 8px;
+            margin-bottom: 1.5rem;
+            overflow: hidden;
+        ">
+            <div style="
+                background-color: #40414f;
+                padding: 0.75rem 1rem;
+                border-bottom: 1px solid #565869;
+                display: flex;
+                align-items: center;
+                gap: 1rem;
+            ">
+                <span style="
+                    font-family: 'Monaco', 'Menlo', monospace;
+                    color: #10a37f;
+                    font-weight: 600;
+                ">In [{cell_number}]:</span>
+                <span style="
+                    color: #ececf1;
+                    font-weight: 500;
+                ">{operation_name}</span>
             </div>
         </div>
     """, unsafe_allow_html=True)
     
     # Show the operation details
-    with st.expander(f"View Transformation Details", expanded=True):
+    with st.expander(f"{operation_name} - View Results", expanded=True):
+        # Show key metrics first
+        rows_changed = df_before.shape[0] - df_after.shape[0]
+        cols_changed = df_before.shape[1] - df_after.shape[1]
+        
+        col1, col2, col3 = st.columns(3)
+        with col1:
+            st.metric("Rows", f"{df_after.shape[0]:,}", delta=f"{rows_changed:,}" if rows_changed != 0 else "0")
+        with col2:
+            st.metric("Columns", f"{df_after.shape[1]:,}", delta=f"{cols_changed:,}" if cols_changed != 0 else "0")
+        with col3:
+            st.metric("Changes", f"{operation_result:,}")
+        
+        st.markdown("---")
+        
+        # Show data comparison
         col1, col2 = st.columns(2)
         
         with col1:
             st.markdown("**Before**")
-            st.dataframe(df_before.head(5), use_container_width=True, height=200)
-            st.caption(f"Shape: {df_before.shape[0]} rows × {df_before.shape[1]} cols")
+            st.dataframe(df_before.head(10), use_container_width=True, height=300)
+            st.caption(f"Shape: {df_before.shape[0]:,} rows × {df_before.shape[1]} cols")
         
         with col2:
             st.markdown("**After**")
-            st.dataframe(df_after.head(5), use_container_width=True, height=200)
-            st.caption(f"Shape: {df_after.shape[0]} rows × {df_after.shape[1]} cols")
+            st.dataframe(df_after.head(10), use_container_width=True, height=300)
+            st.caption(f"Shape: {df_after.shape[0]:,} rows × {df_after.shape[1]} cols")
         
-        # Show statistics
+        # Show detailed statistics
         render_transformation_stats(df_before, df_after, operation_result)
+        
+        # Show changed rows if any
+        if rows_changed > 0:
+            st.markdown("**Impact Summary**")
+            if operation_name in ["Remove Duplicates", "Remove Outliers", "Remove Empty Rows"]:
+                st.info(f"Removed {rows_changed:,} rows")
+            else:
+                st.info(f"Modified {operation_result:,} values")
+        
+        # Show diff view for changed data
+        render_diff_view(df_before, df_after, operation_name)
 
 
 def render_transformation_stats(df_before, df_after, operation_result):
     """Render statistics about the transformation"""
-    st.markdown("---")
-    st.markdown("**Transformation Impact**")
+    st.markdown("**Detailed Impact**")
     
     col1, col2, col3, col4 = st.columns(4)
     
@@ -48,19 +93,28 @@ def render_transformation_stats(df_before, df_after, operation_result):
     cols_changed = df_before.shape[1] - df_after.shape[1]
     
     with col1:
-        st.metric("Rows Changed", f"{rows_changed:,}", delta=f"{rows_changed:,}" if rows_changed != 0 else "0")
-    
-    with col2:
-        st.metric("Columns Changed", f"{cols_changed:,}", delta=f"{cols_changed:,}" if cols_changed != 0 else "0")
-    
-    with col3:
         missing_before = df_before.isna().sum().sum()
         missing_after = df_after.isna().sum().sum()
         missing_change = missing_before - missing_after
         st.metric("Missing Values", f"{missing_after:,}", delta=f"-{missing_change:,}" if missing_change > 0 else f"{missing_change:,}")
     
+    with col2:
+        unique_before = sum(df_before.nunique())
+        unique_after = sum(df_after.nunique())
+        unique_change = unique_after - unique_before
+        st.metric("Unique Values", f"{unique_after:,}", delta=f"{unique_change:,}" if unique_change != 0 else "0")
+    
+    with col3:
+        duplicates_before = df_before.duplicated().sum()
+        duplicates_after = df_after.duplicated().sum()
+        dup_change = duplicates_before - duplicates_after
+        st.metric("Duplicates", f"{duplicates_after:,}", delta=f"-{dup_change:,}" if dup_change > 0 else f"{dup_change:,}")
+    
     with col4:
-        st.metric("Changes Made", f"{operation_result:,}")
+        data_types_before = len(df_before.dtypes.unique())
+        data_types_after = len(df_after.dtypes.unique())
+        type_change = data_types_after - data_types_before
+        st.metric("Data Types", f"{data_types_after}", delta=f"{type_change}" if type_change != 0 else "0")
 
 
 def render_analytics_dashboard(df_original, df_cleaned, tracker):
@@ -186,6 +240,44 @@ def render_missing_data_heatmap(df):
         st.dataframe(viz_data, use_container_width=True, hide_index=True)
     else:
         st.success("No missing data detected!")
+
+
+def render_diff_view(df_before, df_after, operation_name):
+    """Render GitLab-style diff view showing only changed rows"""
+    
+    # Only show diff for operations that modify data (not remove rows)
+    if operation_name in ["Remove Duplicates", "Remove Outliers", "Remove Empty Rows"]:
+        return
+    
+    st.markdown("**Changed Data (Diff View)**")
+    
+    # Find rows that have changes
+    if len(df_before) == len(df_after):
+        # Same number of rows, check for cell-level changes
+        changed_rows = []
+        for idx in range(min(len(df_before), len(df_after))):
+            if not df_before.iloc[idx].equals(df_after.iloc[idx]):
+                changed_rows.append(idx)
+        
+        if changed_rows:
+            # Show only first 10 changed rows
+            display_rows = changed_rows[:10]
+            
+            col1, col2 = st.columns(2)
+            with col1:
+                st.markdown("**Before (Original)**")
+                st.dataframe(df_before.iloc[display_rows], use_container_width=True, height=200)
+            
+            with col2:
+                st.markdown("**After (Modified)**")
+                st.dataframe(df_after.iloc[display_rows], use_container_width=True, height=200)
+            
+            if len(changed_rows) > 10:
+                st.caption(f"Showing first 10 of {len(changed_rows)} changed rows")
+        else:
+            st.info("No row-level changes detected (changes may be at column level)")
+    else:
+        st.info(f"Row count changed: {len(df_before)} → {len(df_after)} rows")
 
 
 def render_data_insights(df_original, df_cleaned):

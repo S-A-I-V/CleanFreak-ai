@@ -88,7 +88,9 @@ def render_comparison_view(df_before, df_after, tracker=None):
 
 def render_cleaning_options(cleaning_operations):
     """Render modern cleaning options in a GRID layout"""
-    selected_operations = []
+    # Initialize session state for checkboxes if not exists
+    if 'selected_operations' not in st.session_state:
+        st.session_state.selected_operations = []
     
     # Start Card Wrapper
     st.markdown('<div class="card">', unsafe_allow_html=True)
@@ -101,17 +103,23 @@ def render_cleaning_options(cleaning_operations):
     for i, (op_key, op_data) in enumerate(cleaning_operations.items()):
         target_col = col1 if i % 2 == 0 else col2
         with target_col:
-            if st.checkbox(
+            checked = st.checkbox(
                 f"{op_data['name']}", 
                 key=f"manual_{op_key}",
-                help=op_data["description"]
-            ):
-                selected_operations.append(op_key)
+                help=op_data["description"],
+                value=op_key in st.session_state.selected_operations
+            )
+            
+            # Update session state based on checkbox
+            if checked and op_key not in st.session_state.selected_operations:
+                st.session_state.selected_operations.append(op_key)
+            elif not checked and op_key in st.session_state.selected_operations:
+                st.session_state.selected_operations.remove(op_key)
     
     # End Card Wrapper
     st.markdown('</div>', unsafe_allow_html=True)
     
-    return selected_operations
+    return st.session_state.selected_operations
 
 def render_metrics(original_row_count, rows_removed, cells_corrected, original_null_count, final_null_count):
     """Render clean metrics"""

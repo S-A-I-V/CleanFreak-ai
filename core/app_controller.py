@@ -100,7 +100,7 @@ class AppController:
                     valid_actions.append(action_clean)
             
             if valid_actions:
-                with st.spinner("🔄 Applying transformations..."):
+                with st.spinner("Applying transformations..."):
                     self._process_cleaning(
                         df_original, 
                         valid_actions,
@@ -108,15 +108,17 @@ class AppController:
                         original_null_count,
                         original_filename
                     )
+                    # Mark as cleaned by AI, not manual
+                    st.session_state['cleaned_by_manual'] = False
                 
                 # Add success message to chat
                 st.session_state.chat_history.append({
                     'role': 'assistant',
                     'content': f"Successfully applied {len(valid_actions)} operations! Check the results below."
                 })
-        
-        # Rerun to show updated chat
-        st.rerun()
+                
+                # Don't rerun immediately - let the results display first
+                return
     
     def _handle_file_upload(self, uploaded_file):
         """Handle file upload and processing"""
@@ -144,12 +146,44 @@ class AppController:
             # Handle AI chat interactions
             if user_action:
                 self._handle_ai_chat(user_action, df_original, original_row_count, original_null_count, uploaded_file.name)
+            
+            # VIEW LOGIC FOR TAB 1 - Show only notebook-style results
+            if 'cleaned_df' in st.session_state and 'transformation_cells' in st.session_state:
+                st.markdown("---")
+                
+                # Show Notebook Style Steps (Perfect for Chat Interface)
+                st.markdown('<div style="font-size: 1.25rem; font-weight: 600; color: #ececf1; margin: 1rem 0 0.5rem 0;">Transformation Steps</div>', unsafe_allow_html=True)
+                
+                for cell in st.session_state['transformation_cells']:
+                    render_notebook_cell(
+                        cell['cell_number'],
+                        cell['operation_name'],
+                        cell['df_before'],
+                        cell['df_after'],
+                        st.session_state['tracker'],
+                        cell['result']
+                    )
+                
+                # Show Download Button
+                filename = generate_filename(uploaded_file.name, ['ai_cleaned'])
+                csv_buffer = create_download_link(st.session_state['cleaned_df'])
+                render_download_button(csv_buffer, filename)
         
         with tab2:
+            # Raw Data Section
             render_data_preview(df_original, "Raw Data Preview", show_stats=True)
             render_column_analysis(df_original)
             render_data_quality_summary(df_original)
             render_missing_data_heatmap(df_original)
+            
+            # Transformed Data Section (if available)
+            if 'cleaned_df' in st.session_state:
+                st.markdown("---")
+                st.markdown('<div style="font-size: 1.75rem; font-weight: 600; color: #ececf1; margin: 2rem 0 1rem 0;">Transformed Data</div>', unsafe_allow_html=True)
+                render_data_preview(st.session_state['cleaned_df'], "Cleaned Data Preview", show_stats=True)
+                render_column_analysis(st.session_state['cleaned_df'])
+                render_data_quality_summary(st.session_state['cleaned_df'])
+                render_missing_data_heatmap(st.session_state['cleaned_df'])
         
         with tab3:
             col1, col2 = st.columns([1, 1])
@@ -170,11 +204,31 @@ class AppController:
                     if not selected_operations:
                         st.warning("Select an operation first.")
                     else:
+                        # Run the processing (Logic only)
                         self._process_cleaning(
                             df_original, selected_operations, 
                             original_row_count, original_null_count,
                             uploaded_file.name
                         )
+                        # Clear selections after processing
+                        st.session_state.selected_operations = []
+            
+            # VIEW LOGIC FOR TAB 3 - Show detailed results ONLY if cleaned by manual mode
+            if ('cleaned_df' in st.session_state and 'metrics' in st.session_state and 
+                st.session_state.get('cleaned_by_manual', False)):
+                m = st.session_state['metrics']
+                
+                # Show the heavy display function here specifically for Manual Mode
+                self._display_results(
+                    df_original, 
+                    st.session_state['cleaned_df'], 
+                    st.session_state['tracker'],
+                    m['original_rows'], m['rows_removed'], m['cells_corrected'],
+                    m['original_nulls'], m['final_nulls'],
+                    st.session_state.get('last_operation_results', []), 
+                    [], # operations list
+                    m['filename']
+                )
         
         with tab4:
             # Show analytics if cleaning has been performed
@@ -193,7 +247,7 @@ class AppController:
     
     def _process_cleaning(self, df_original, selected_operations, 
                          original_row_count, original_null_count, original_filename):
-        """Process data cleaning operations with notebook-style visualization"""
+        """Process data cleaning operations ONLY. Does NOT render results. Updates session_state."""
         with st.spinner("Processing..."):
             tracker = ChangeTracker(df_original)
             df_cleaned = df_original.copy()
@@ -240,24 +294,33 @@ class AppController:
             final_null_count = df_cleaned.isna().sum().sum()
             rows_removed = original_row_count - final_row_count
             
-            # Store in session state for analytics tab
+            # CRITICAL FIX: Save to Session State, BUT DO NOT RENDER HERE
             st.session_state['cleaned_df'] = df_cleaned
             st.session_state['tracker'] = tracker
             st.session_state['transformation_cells'] = transformation_cells
             
-            self._display_results(
-                df_original, df_cleaned, tracker,
-                original_row_count, rows_removed, total_corrections,
-                original_null_count, final_null_count,
-                operation_results, selected_operations, original_filename,
-                transformation_cells
-            )
+            # Save metrics for manual mode display if needed
+            st.session_state['last_operation_results'] = operation_results
+            st.session_state['metrics'] = {
+                'original_rows': original_row_count,
+                'rows_removed': rows_removed,
+                'cells_corrected': total_corrections,
+                'original_nulls': original_null_count,
+                'final_nulls': final_null_count,
+                'filename': original_filename
+            }
+            
+            # Track which tab performed the cleaning
+            st.session_state['cleaned_by_manual'] = True
     
     def _display_results(self, df_original, df_cleaned, tracker,
                         original_row_count, rows_removed, cells_corrected,
                         original_null_count, final_null_count,
                         operation_results, selected_operations, original_filename,
                         transformation_cells=None):
+        
+        # Reload CSS to ensure it persists
+        load_custom_css()
         
         st.markdown("---")
         st.markdown('<div style="font-size: 2rem; font-weight: 600; color: #ececf1; margin-top: 1rem; margin-bottom: 1rem;">Transformation Results</div>', unsafe_allow_html=True)
@@ -284,10 +347,8 @@ class AppController:
         if tracker.deleted_rows:
             render_deleted_rows(df_original, tracker)
         
-        # Analytics Dashboard
-        st.markdown("---")
-        render_analytics_dashboard(df_original, df_cleaned, tracker)
-        render_data_insights(df_original, df_cleaned)
+        # Remove analytics dashboard from manual mode results
+        # Analytics are now only in Tab 4
             
         filename = generate_filename(original_filename, selected_operations)
         csv_buffer = create_download_link(df_cleaned)
