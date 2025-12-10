@@ -196,10 +196,10 @@ class AppController:
                 col1, col2 = st.columns(2)
                 with col1:
                     st.markdown("**Original Data**")
-                    st.dataframe(df_original.head(3), width='stretch', height=150)
+                    st.dataframe(df_original.head(3), use_container_width=True, height=150)
                 with col2:
                     st.markdown("**Cleaned Data**")
-                    st.dataframe(st.session_state['cleaned_df'].head(3), width='stretch', height=150)
+                    st.dataframe(st.session_state['cleaned_df'].head(3), use_container_width=True, height=150)
                 
                 # Transformation summary
                 st.markdown('<div style="font-size: 1.1rem; font-weight: 600; color: #ececf1; margin: 1rem 0 0.5rem 0;">What I Did:</div>', unsafe_allow_html=True)
@@ -216,7 +216,7 @@ class AppController:
                     file_name=filename,
                     mime="text/csv",
                     type="primary",
-                    width='stretch'
+                    use_container_width=True
                 )
         
         with tab2:
@@ -278,7 +278,7 @@ class AppController:
             col1, col2 = st.columns([1, 1])
             with col1:
                 st.markdown('<div style="font-size: 1.25rem; font-weight: 600; color: #ececf1; margin-bottom: 0.5rem;">AI Analysis</div>', unsafe_allow_html=True)
-                if st.button("Analyze Quality", width='stretch'):
+                if st.button("Analyze Quality", use_container_width=True):
                     with st.spinner("Analyzing..."):
                         insights = self.ai_advisor.analyze_dataset(df_original)
                         st.session_state['ai_insights'] = insights
@@ -289,7 +289,7 @@ class AppController:
             with col2:
                 selected_operations = render_cleaning_options(CLEANING_OPERATIONS)
                 
-                if st.button("Run Cleaning", type="primary", width='stretch'):
+                if st.button("Run Cleaning", type="primary", use_container_width=True):
                     if not selected_operations:
                         st.warning("Select an operation first.")
                     else:

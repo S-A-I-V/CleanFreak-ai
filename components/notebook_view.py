@@ -60,12 +60,12 @@ def render_notebook_cell(cell_number, operation_name, df_before, df_after, track
         
         with col1:
             st.markdown("**Before**")
-            st.dataframe(df_before.head(10), width='stretch', height=300)
+            st.dataframe(df_before.head(10), use_container_width=True, height=300)
             st.caption(f"Shape: {df_before.shape[0]:,} rows × {df_before.shape[1]} cols")
         
         with col2:
             st.markdown("**After**")
-            st.dataframe(df_after.head(10), width='stretch', height=300)
+            st.dataframe(df_after.head(10), use_container_width=True, height=300)
             st.caption(f"Shape: {df_after.shape[0]:,} rows × {df_after.shape[1]} cols")
         
         # Show detailed statistics
@@ -197,7 +197,7 @@ def render_analytics_dashboard(df_original, df_cleaned, tracker):
     
     if column_changes:
         changes_df = pd.DataFrame(column_changes)
-        st.dataframe(changes_df, width='stretch', hide_index=True)
+        st.dataframe(changes_df, use_container_width=True, hide_index=True)
 
 
 def calculate_quality_score(df):
@@ -237,7 +237,7 @@ def render_missing_data_heatmap(df):
     viz_data = viz_data[viz_data['Missing Count'] > 0].sort_values('Missing Count', ascending=False)
     
     if len(viz_data) > 0:
-        st.dataframe(viz_data, width='stretch', hide_index=True)
+        st.dataframe(viz_data, use_container_width=True, hide_index=True)
     else:
         st.success("No missing data detected!")
 
@@ -266,11 +266,11 @@ def render_diff_view(df_before, df_after, operation_name):
             col1, col2 = st.columns(2)
             with col1:
                 st.markdown("**Before (Original)**")
-                st.dataframe(df_before.iloc[display_rows], width='stretch', height=200)
+                st.dataframe(df_before.iloc[display_rows], use_container_width=True, height=200)
             
             with col2:
                 st.markdown("**After (Modified)**")
-                st.dataframe(df_after.iloc[display_rows], width='stretch', height=200)
+                st.dataframe(df_after.iloc[display_rows], use_container_width=True, height=200)
             
             if len(changed_rows) > 10:
                 st.caption(f"Showing first 10 of {len(changed_rows)} changed rows")
